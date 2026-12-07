@@ -31,49 +31,34 @@
       <div class="row">
         <div class="col">
           <h1>window.open() popups and tabs</h1>
-          <p>
-            This page opens windows from different kinds of openers, and for
-            each one checks:
-          </p>
-          <ul>
-            <li>whether <code>postMessage</code> works in both directions
-              (<code>window.opener.postMessage()</code> and
-              <code>window.open().postMessage()</code>),</li>
-            <li>whether the opened window gets top-level (unpartitioned)
-              storage, partitioned storage, or no storage, and</li>
-            <li>which site Brave Shields uses for it, by comparing its canvas
-              farbling to that of a top-level page on its own site and to that
-              of its opener.</li>
-          </ul>
-          <p>Each case can be opened as a popup window or as a standard tab.
-            The kinds of window opened are:</p>
-          <ul>
-            <li><strong>Standard</strong>: a normal URL on the other site.</li>
-            <li><strong>Inherited origin</strong>: <code>about:blank</code>,
-              which the opener writes into. The new document inherits the
-              opener's origin. There are two variants: one where the written
-              document only runs inline script, and one where it loads the same
-              code from external scripts, because Brave's farbling of these
-              windows differs between the two.</li>
-            <li><strong>Opaque origin</strong>: windows opened from a sandboxed
-              iframe, which inherit the sandbox and get an opaque origin.</li>
-          </ul>
+          <p>Does a new window receive messages from its opener, and can it
+            reply? Does it see the same <code>localStorage</code> as a visit to
+            its site in a top-level tab, or the storage of its opener iframe?</p>
+          <p>Both columns use <code>window.open()</code>. One requests a popup;
+            the other requests a normal tab. Each opener can open an HTTPS URL
+            or an initial <code>about:blank</code> document. The sandboxed
+            iframe below tests opaque origins.</p>
 
           <h2>Setup</h2>
           <ol>
-            <li>Leave Shields at their default settings on both sites.</li>
-            <li>Load this page at the top level on <strong>both</strong> sites
-              in the current browser session:
-              <a class="this-origin" data-href="/storage/window-open.html" href="#">this site</a> and
-              <a class="other-origin" data-href="/storage/window-open.html" href="#">the other site</a>.
-              Each visit saves a first-party <code>localStorage</code> value and
-              that site's canvas hash, which the opened windows compare
-              against.</li>
-            <li>Click the <em>Open</em> buttons below.
-              <code>window.open()</code> needs a click in the frame that calls
-              it, so each opener has its own buttons.</li>
+            <li>This visit sets a first-party marker on this site. Open
+              <a class="other-origin" data-href="/storage/window-open.html" href="#" target="_blank" rel="noopener">the setup page on the other site</a>
+              in the same browser profile to set its marker too. Check the
+              confirmation on both pages.</li>
+            <li>Click <em>Open</em> in the frame you want to test. An iframe
+              also tries to write a separate marker for that run. Read the
+              results beside the button.</li>
           </ol>
-          <div class="alert alert-secondary small" id="seed-status">Saving first-party value…</div>
+          <div class="alert alert-secondary small" id="seed-status">Setting first-party marker…</div>
+          <p>If an opened window sees the first-party marker but not the marker
+            its opener iframe just wrote, it sees the site's top-level storage,
+            separate from that iframe's partition. If both markers are
+            visible, the two contexts share storage. A missing marker alone
+            does not establish partitioning. A thrown <code>SecurityError</code>
+            means the document could not read <code>localStorage</code>.</p>
+          <p>For a comparison without an opener, open
+            <a class="other-origin" data-href="/frames/window-open-popup.html" href="#" target="_blank" rel="noopener">the other site's result page in a separate tab</a>.
+            It reports its own storage and whether it has an opener.</p>
         </div>
       </div>
     </section>
@@ -91,8 +76,8 @@
       <div class="row">
         <div class="col">
           <h2>Third-party iframe opener (other site)</h2>
-          <p>The iframe's own storage is partitioned. Windows it opens are
-            top-level.</p>
+          <p>The iframe opens its own site. Compare the markers in the iframe
+            with those in the popup or tab it opens.</p>
           <iframe class="other-origin w-100 border" data-src="/frames/window-open-opener.html" height="420" title="Third-party opener"></iframe>
         </div>
       </div>
@@ -103,7 +88,10 @@
         <div class="col">
           <h2>Opaque origin: sandboxed iframe opener</h2>
           <p><code>sandbox="allow-scripts allow-popups"</code>. Windows opened
-            from here inherit the sandbox, so they have opaque origins.</p>
+            from here inherit the sandbox, so they have opaque origins. If
+            the opener cannot install a listener in a fresh opaque
+            <code>about:blank</code>, the page reports “Not measured.” That
+            does not mean messaging was blocked.</p>
           <iframe class="other-origin w-100 border" data-src="/frames/window-open-opener.html" height="420" sandbox="allow-scripts allow-popups" title="Sandboxed opener"></iframe>
         </div>
       </div>
