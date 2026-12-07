@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>Brave QA Tests | Storage | window.open()</title>
+  <link rel="icon" href="/static/images/brave-favicon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/static/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/css/site.css">
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div class="row">
+        <div class="col">
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item"><a href="/index.html">Home</a></li>
+              <li class="breadcrumb-item"><a href="/storage/index.html">Storage</a></li>
+              <li class="breadcrumb-item active" aria-current="page">window.open()</li>
+              <li class="ml-auto"><a class="other-origin" data-href="/storage/window-open.html" href="#">Other site</a></li>
+            </ol>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <section>
+      <div class="row">
+        <div class="col">
+          <h1>window.open() popups and tabs</h1>
+          <p>
+            This page opens windows from different kinds of openers, and for
+            each one checks:
+          </p>
+          <ul>
+            <li>whether <code>postMessage</code> works in both directions
+              (<code>window.opener.postMessage()</code> and
+              <code>window.open().postMessage()</code>),</li>
+            <li>whether the opened window gets top-level (unpartitioned)
+              storage, partitioned storage, or no storage, and</li>
+            <li>which site Brave Shields uses for it, by comparing its canvas
+              farbling to that of a top-level page on its own site and to that
+              of its opener.</li>
+          </ul>
+          <p>Each case can be opened as a popup window or as a standard tab.
+            The kinds of window opened are:</p>
+          <ul>
+            <li><strong>Standard</strong>: a normal URL on the other site.</li>
+            <li><strong>Inherited origin</strong>: <code>about:blank</code>,
+              which the opener writes into. The new document inherits the
+              opener's origin. There are two variants: one where the written
+              document only runs inline script, and one where it loads the same
+              code from external scripts, because Brave's farbling of these
+              windows differs between the two.</li>
+            <li><strong>Opaque origin</strong>: windows opened from a sandboxed
+              iframe, which inherit the sandbox and get an opaque origin.</li>
+          </ul>
+
+          <h2>Setup</h2>
+          <ol>
+            <li>Leave Shields at their default settings on both sites.</li>
+            <li>Load this page at the top level on <strong>both</strong> sites
+              in the current browser session:
+              <a class="this-origin" data-href="/storage/window-open.html" href="#">this site</a> and
+              <a class="other-origin" data-href="/storage/window-open.html" href="#">the other site</a>.
+              Each visit saves a first-party <code>localStorage</code> value and
+              that site's canvas hash, which the opened windows compare
+              against.</li>
+            <li>Click the <em>Open</em> buttons below.
+              <code>window.open()</code> needs a click in the frame that calls
+              it, so each opener has its own buttons.</li>
+          </ol>
+          <div class="alert alert-secondary small" id="seed-status">Saving first-party value…</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="row">
+        <div class="col">
+          <h2>Top-level opener (this site)</h2>
+          <div id="qa-opener"></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="row">
+        <div class="col">
+          <h2>Third-party iframe opener (other site)</h2>
+          <p>The iframe's own storage is partitioned. Windows it opens are
+            top-level.</p>
+          <iframe class="other-origin w-100 border" data-src="/frames/window-open-opener.html" height="420" title="Third-party opener"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="row">
+        <div class="col">
+          <h2>Opaque origin: sandboxed iframe opener</h2>
+          <p><code>sandbox="allow-scripts allow-popups"</code>. Windows opened
+            from here inherit the sandbox, so they have opaque origins.</p>
+          <iframe class="other-origin w-100 border" data-src="/frames/window-open-opener.html" height="420" sandbox="allow-scripts allow-popups" title="Sandboxed opener"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="row">
+        <div class="col">
+          <h2>Opaque origin: sandboxed iframe opener, escaping the sandbox</h2>
+          <p><code>sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"</code>.
+            Standard URLs open with their real origin, but <code>about:blank</code>
+            inherits the opener's opaque origin.</p>
+          <iframe class="other-origin w-100 border" data-src="/frames/window-open-opener.html" height="420" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" title="Sandboxed opener escaping the sandbox"></iframe>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="/static/js/site.js"></script>
+  <script src="/static/js/frames/window-open-common.js"></script>
+  <script src="/static/js/storage-window-open.js"></script>
+  <script src="/static/js/frames/window-open-opener.js"></script>
+</body>
+
+</html>
